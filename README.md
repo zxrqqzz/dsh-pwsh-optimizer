@@ -133,7 +133,7 @@ npm test              # 93 条，零依赖，node:test
 npm run check:host    # 断言本机 dsh 的 5 个宿主契约还在（升级后先跑这个）
 ```
 
-维护者视角的机制与边界说明（通道分工、失败安全逐条清单、配置全表）见 [`README.dev.md`](README.dev.md)。
+维护者视角的机制与边界说明（通道分工、失败安全逐条清单、配置全表）见 [`docs/10-开发者说明.md`](docs/10-开发者说明.md)。
 
 <details>
 <summary>目录结构与文档索引</summary>
