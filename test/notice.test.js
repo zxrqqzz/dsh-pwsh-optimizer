@@ -1,5 +1,5 @@
 /**
- * Wording tests. The two channels have different jobs (`docs/05` §7):
+ * Wording tests. The two channels have different jobs:
  * the timing line is a fact, the notice is advice — neither duplicates the other.
  */
 

@@ -147,8 +147,8 @@ rules/rules.json  10 条规则 + 5 条 allowlist，每条自带 samples.hit/miss
 prompt/         守则段正文（唯一真源，852 字符 / 预算 1200）
 scripts/        check-host.mjs
 test/           93 条测试
-docs/ 01 需求 / 02 实测依据 / 03 设计规格 / 05 实现方案 / 06 生态调研 /
-       07 版本约定（SemVer） / 08 测试策略 / 09 策略流程图
+docs/ 02 实测依据 / 07 版本约定（SemVer） / 08 测试策略 /
+       09 策略流程图（Mermaid） / 10 开发者说明
 AGENTS.md       给 agent 的必读约定（提交说明格式、改动后必跑、不变量）
 ```
 
@@ -159,7 +159,3 @@ AGENTS.md       给 agent 的必读约定（提交说明格式、改动后必跑
 ## License
 
 MIT
-
----
-
-<sub>代码与文档由 AI 辅助完成；所有性能数字均在本机实测并在 `docs/02` 标注来源，规则表可人工审阅与整体替换。</sub>
