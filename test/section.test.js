@@ -1,5 +1,5 @@
 /**
- * Section text: single source is `prompt/section-pwsh-guard.md`.
+ * Section text: single source is `prompt/section-pwsh-optimizer.md`.
  *
  * The important assertion here is the BUDGET one: a section longer than the
  * default `maxSectionChars` gets clamped, and clamping cuts the TAIL — which is

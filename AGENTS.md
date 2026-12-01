@@ -1,6 +1,6 @@
 # AGENTS.md — 本仓库的 agent 必读约定
 
-`dsh-pwsh-guard`：DSH 插件，让 agent 写的 PowerShell 更快
+`dsh-pwsh-optimizer`：DSH 插件，让 agent 写的 PowerShell 更快
 （静态守则段 + 慢命令计时反馈 + 执行前拦截 + 会话内自适应）。
 零依赖 ESM 单包；宿主契约靠 `npm run check:host` 体检。
 
@@ -64,7 +64,7 @@
 5. **规则跑在语句上**：先 `lib/strip.js` 剥离注释/字符串/here-string，再按顶层语句判定；
    正则大小写不敏感（PowerShell 语义）。
 6. **守则段静态**：`AssembleContext` 拿不到 agent；正文唯一真源是
-   `prompt/section-pwsh-guard.md`（预算 1200 字符，测试锁死）。
+   `prompt/section-pwsh-optimizer.md`（预算 1200 字符，测试锁死）。
 7. **计时只观测**：`tools/execute` 不得改动结果；带 `sandbox_permissions` 的调用不测量。
 
 ---

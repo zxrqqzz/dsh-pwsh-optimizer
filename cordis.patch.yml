@@ -1,4 +1,4 @@
-# dsh-pwsh-guard bundle patch.
+# dsh-pwsh-optimizer bundle patch.
 #
 # Applied as ONE insert over the profile root, after the base/web bundles.
 # The user's own profile cordis.patch.yml (and any --patch overlays) apply
@@ -12,7 +12,7 @@
 # notices look right in a real session.
 - insert:
     - id: pwsh-guard
-      name: dsh-pwsh-guard
+      name: dsh-pwsh-optimizer
       config:
         mode: learn
         slowMs: 5000

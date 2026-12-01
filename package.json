@@ -1,5 +1,5 @@
 {
-  "name": "dsh-pwsh-guard",
+  "name": "dsh-pwsh-optimizer",
   "version": "0.2.0",
   "description": "DSH plugin: make the agent's PowerShell commands faster. A static efficiency section, a before-execution guard for slow/hanging constructs, and real duration feedback on the tool result.",
   "type": "module",
@@ -54,11 +54,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zxrqqzz/dsh-pwsh-guard.git"
+    "url": "git+https://github.com/zxrqqzz/dsh-pwsh-optimizer.git"
   },
-  "homepage": "https://github.com/zxrqqzz/dsh-pwsh-guard#readme",
+  "homepage": "https://github.com/zxrqqzz/dsh-pwsh-optimizer#readme",
   "bugs": {
-    "url": "https://github.com/zxrqqzz/dsh-pwsh-guard/issues"
+    "url": "https://github.com/zxrqqzz/dsh-pwsh-optimizer/issues"
   },
   "license": "MIT"
 }

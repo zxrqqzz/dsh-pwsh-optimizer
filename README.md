@@ -1,4 +1,4 @@
-# dsh-pwsh-guard
+# dsh-pwsh-optimizer
 
 > 让 AI 写出来的 PowerShell **变快**：拦住会挂死或必然慢的写法，并把每条命令的耗时直接怼到模型面前。
 
@@ -51,7 +51,7 @@ Error: [pwsh-guard] 这不是命令失败，是效率建议。
 
 ```powershell
 # 从本地路径（当前唯一方式，npm 包尚未发布）
-dsh plugin --profile web add D:\path\to\dsh-pwsh-guard
+dsh plugin --profile web add D:\path\to\dsh-pwsh-optimizer
 ```
 
 装完**重启 dsh**，然后新开一个会话验证：
