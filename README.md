@@ -1,5 +1,7 @@
 # dsh-pwsh-optimizer
 
+> 中文 | [English](README.en.md)
+
 > 让 AI 写出来的 PowerShell **变快**：拦住会挂死或必然慢的写法，并把每条命令的耗时直接怼到模型面前。
 
 DSH（DeepSeek Harness）插件，适用于 Windows。默认**只提示、不拦截**，一条命令都不会挡。
