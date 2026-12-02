@@ -52,8 +52,11 @@ Error: [pwsh-guard] 这不是命令失败，是效率建议。
 需要 DSH（`dsh` 在 PATH 上）与 pnpm。
 
 ```powershell
-# 从本地路径（当前唯一方式，npm 包尚未发布）
-dsh plugin --profile web add D:\path\to\dsh-pwsh-optimizer
+# 从 npm（推荐，一行装好）
+dsh plugin --profile web add dsh-pwsh-optimizer
+
+# 或者直接从 GitHub 源码装
+dsh plugin --profile web add github:zxrqqzz/dsh-pwsh-optimizer
 ```
 
 装完**重启 dsh**，然后新开一个会话验证：
@@ -155,6 +158,12 @@ AGENTS.md       给 agent 的必读约定（提交说明格式、改动后必跑
 改规则必须同步改 `samples`，否则测试会红；发版请对照 `docs/07`。
 
 </details>
+
+## 收录授权
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库并展示插件信息。
 
 ## License
 

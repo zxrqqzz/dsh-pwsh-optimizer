@@ -53,11 +53,11 @@ Same tree, same result, measured on the author's machine: **5,100 ms → 1,131 m
 Requires DSH (`dsh` on PATH) and pnpm.
 
 ```powershell
-# from GitHub (works today)
-dsh plugin --profile web add github:zxrqqzz/dsh-pwsh-optimizer
-
-# from npm (once published)
+# from npm (recommended, one line)
 dsh plugin --profile web add dsh-pwsh-optimizer
+
+# or straight from the GitHub sources
+dsh plugin --profile web add github:zxrqqzz/dsh-pwsh-optimizer
 ```
 
 Restart dsh, then open a new session and check:
@@ -137,6 +137,10 @@ npm run check:host    # asserts the 5 host contracts this plugin relies on
 ```
 
 Maintainer-facing notes: [`docs/10-开发者说明.md`](docs/10-开发者说明.md) (Chinese).
+
+## Listing authorization
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
 
 ## License
 
