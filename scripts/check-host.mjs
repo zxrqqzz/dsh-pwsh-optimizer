@@ -4,14 +4,20 @@
  * break this plugin?" without loading the host.
  *
  * Nothing here imports the host. It reads the *installed* dsh package's
- * declaration files and a couple of bundled sources and asserts the five
- * contracts `lib/` actually uses still exist:
+ * declaration files and a couple of bundled sources and asserts the contracts
+ * `lib/` actually uses:
  *
  *   1. tools/pre-execute | tools/execute | tools/post-execute
- *   2. systemPrompt.section + getSectionOrder
- *   3. ctx.sandboxPolicy.resolve({ session })
- *   4. the `pwsh` tool that calls them
- *   5. the `form: 'notice'` message source carrying a `summary`
+ *   2. PreToolDecision / PostToolDecision carry what we build and read
+ *   3. systemPrompt.section + getSectionOrder
+ *   4. ctx.sandboxPolicy.resolve({ session })
+ *   5. the `pwsh` tool, its sandboxPolicy use, and the promoted-timeout shape
+ *   6. message source `form: 'notice'` carrying a `summary`
+ *
+ * IMPORTANT: files are searched by DIRECTORY, not by exact path. In dsh
+ * 0.2.1-rc.2 the three pipeline events lived in `lib/types/index.d.ts`; by
+ * 0.2.2-rc.5 they live in `lib/types/events.d.ts`. Pinning a file path would
+ * report a false failure for a purely cosmetic move.
  *
  * Usage:
  *   node scripts/check-host.mjs                 # auto-detect the installed dsh
@@ -22,7 +28,7 @@
  * exact needle it looked for).
  */
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -33,6 +39,42 @@ function readOrNull(path) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Concatenate every file under `dir` whose name passes `match`.
+ * @param {string} dir
+ * @param {(name: string) => boolean} match
+ * @returns {string | null} null when the directory holds no matching file
+ */
+function readTree(dir, match) {
+  /** @type {string[]} */
+  const chunks = [];
+  /** @param {string} current */
+  const walk = (current) => {
+    let entries;
+    try {
+      entries = readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const path = join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(path);
+      } else if (entry.isFile() && match(entry.name)) {
+        try {
+          if (statSync(path).size > 4_000_000) continue;
+        } catch {
+          continue;
+        }
+        const text = readOrNull(path);
+        if (text !== null) chunks.push(text);
+      }
+    }
+  };
+  walk(dir);
+  return chunks.length === 0 ? null : chunks.join('\n');
 }
 
 /** @returns {string[]} */
@@ -73,8 +115,8 @@ function resolveDshRoot() {
 }
 
 /**
- * One contract check.
- * @typedef {{ id: string, what: string, file: (root: string) => string, needles: string[] }} Check
+ * One contract check. `dir` + `match` locate the text; `needles` must all appear.
+ * @typedef {{ id: string, what: string, dir: (root: string) => string, match: (name: string) => boolean, needles: string[] }} Check
  */
 
 /** @type {Check[]} */
@@ -82,31 +124,43 @@ const CHECKS = [
   {
     id: 'tools-hooks',
     what: 'tools/pre-execute · tools/execute · tools/post-execute',
-    file: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-tools', 'lib', 'types', 'index.d.ts'),
+    dir: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-tools', 'lib'),
+    match: (name) => name.endsWith('.d.ts'),
     needles: ["'tools/pre-execute'", "'tools/execute'", "'tools/post-execute'"],
+  },
+  {
+    id: 'tool-decisions',
+    what: 'Pre/PostToolDecision shape we build and read',
+    dir: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-tools', 'lib'),
+    match: (name) => name.endsWith('.d.ts'),
+    needles: ['PreToolDecision', 'PostToolDecision', 'additionalContexts'],
   },
   {
     id: 'prompt-section',
     what: 'systemPrompt.section + getSectionOrder',
-    file: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-system-prompt', 'lib', 'types', 'index.d.ts'),
+    dir: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-system-prompt', 'lib'),
+    match: (name) => name.endsWith('.d.ts'),
     needles: ['section(section:', 'getSectionOrder('],
   },
   {
     id: 'sandbox-policy',
     what: 'ctx.sandboxPolicy.resolve(request)',
-    file: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-sandbox-policy', 'lib', 'types', 'index.d.ts'),
+    dir: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-sandbox-policy', 'lib'),
+    match: (name) => name.endsWith('.d.ts'),
     needles: ['resolve(request'],
   },
   {
     id: 'pwsh-tool',
-    what: 'the pwsh tool + its own sandboxPolicy/section usage',
-    file: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-tool-pwsh', 'lib', 'index.js'),
-    needles: ['"tool-pwsh"', 'sandboxPolicy', 'systemPrompt.section'],
+    what: 'the pwsh tool + sandboxPolicy + promoted-timeout shape',
+    dir: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-tool-pwsh', 'lib'),
+    match: (name) => name.endsWith('.js'),
+    needles: ['name: "pwsh"', 'sandboxPolicy', 'systemPrompt.section', 'kind: "promoted"'],
   },
   {
     id: 'notice-source',
     what: "message source form 'notice' with a summary",
-    file: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-llm', 'lib', 'types', 'message.d.ts'),
+    dir: (root) => join(root, 'node_modules', '@deepseek-ai', 'dsh-llm', 'lib', 'types'),
+    match: (name) => name.endsWith('.d.ts'),
     needles: ["form: 'notice'", 'summary: string'],
   },
 ];
@@ -133,10 +187,10 @@ function main() {
 
   let failures = 0;
   for (const check of CHECKS) {
-    const path = check.file(root);
-    const text = readOrNull(path);
+    const dir = check.dir(root);
+    const text = readTree(dir, check.match);
     if (text === null) {
-      console.log(`  FAIL  ${check.id.padEnd(15)} missing file: ${path}`);
+      console.log(`  FAIL  ${check.id.padEnd(15)} no matching files under: ${dir}`);
       failures += 1;
       continue;
     }
@@ -146,7 +200,7 @@ function main() {
     } else {
       failures += 1;
       console.log(`  FAIL  ${check.id.padEnd(15)} ${check.what}`);
-      for (const needle of missing) console.log(`          missing needle: ${needle}   (in ${path})`);
+      for (const needle of missing) console.log(`          missing needle: ${needle}   (searched ${dir})`);
     }
   }
 

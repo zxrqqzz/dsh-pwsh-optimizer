@@ -1,6 +1,6 @@
 {
   "name": "dsh-pwsh-optimizer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DSH plugin: make the agent's PowerShell commands faster. A static efficiency section, a before-execution guard for slow/hanging constructs, and real duration feedback on the tool result.",
   "type": "module",
   "main": "lib/index.js",

@@ -8,6 +8,25 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+
+适配 dsh 0.2.2 的契约变动。插件行为不变，只是让「升级体检」不再误报。
+
+### 变更
+
+- 三个管线事件名收口到 `lib/compat.js` 的 `TOOL_EVENTS`；上游改名时只改一处。
+- `check:host` 改为**按目录递归扫描**：0.2.2 把事件声明从 `lib/types/index.d.ts` 搬到
+  `lib/types/events.d.ts`，按固定路径 grep 会误报「某条契约没了」。
+- `check:host` 新增两条契约：`Pre/PostToolDecision` 形状、pwsh 的 `kind: "promoted"` 形态。
+
+### 测试
+
+- 新增 `test/degradation.test.js`（9 条）：服务抛错、字段缺失、未知 `result.value` 形状、
+  缺 agent、未知沙箱档——全部断言「不崩、最多少拦」。
+- 全量 **102 条**通过（原 93 条）。
+- 用 `0.2.2-rc.5` 的类型声明离线构造假安装根：`check:host` 6/6；本机 `0.2.1-rc.2` 同样 6/6。
+
+
 ## [0.2.0] - 2026-11-30
 
 M3 会话内自适应，外加一轮**独立代码审查**后的语义修正。拦截通道（`mode: guard`）已实测：
